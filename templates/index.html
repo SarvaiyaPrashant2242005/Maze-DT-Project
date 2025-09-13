@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decision Transformer Grid World</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Decision Transformer Grid World</h1>
+            <p>Create environments, train a Decision Transformer once, and generate multiple paths</p>
+        </header>
+
+        <div class="main-content">
+            <div class="controls">
+                <!-- Model Status Section -->
+                <div class="section">
+                    <h3>Model Status</h3>
+                    <div id="modelStatus" class="status-info">
+                        <p>Loading status...</p>
+                    </div>
+                    <button id="loadModelBtn" class="btn btn-info">Load Saved Model</button>
+                </div>
+
+                <div class="section">
+                    <h3>1. Create Environment</h3>
+                    <div class="form-group">
+                        <label>Grid Size:</label>
+                        <input type="number" id="gridSize" value="8" min="5" max="15">
+                    </div>
+                    <div class="form-group">
+                        <label>Start Position (x,y):</label>
+                        <input type="text" id="startPos" value="0,0" placeholder="x,y">
+                    </div>
+                    <div class="form-group">
+                        <label>Goal Position (x,y):</label>
+                        <input type="text" id="goalPos" value="7,7" placeholder="x,y">
+                    </div>
+                    <button id="createEnvBtn" class="btn btn-primary">Create Environment</button>
+                    <p class="instruction">Click on grid cells to toggle obstacles</p>
+                </div>
+
+                <div class="section">
+                    <h3>2. Generate Training Data (One Time)</h3>
+                    <div class="form-group">
+                        <label>Number of Trajectories:</label>
+                        <input type="number" id="numTrajectories" value="1500" min="100" max="5000">
+                        <small>Recommended: 1500 for good results</small>
+                    </div>
+                    <button id="generateDataBtn" class="btn btn-secondary">Generate Data</button>
+                </div>
+
+                <div class="section">
+                    <h3>3. Train Model (One Time)</h3>
+                    <div class="form-group">
+                        <label>Training Epochs:</label>
+                        <input type="number" id="epochs" value="60" min="10" max="200">
+                        <small>Recommended: 60 epochs</small>
+                    </div>
+                    <button id="trainBtn" class="btn btn-success">Train & Save Model</button>
+                    <div id="trainingProgress" class="progress-info"></div>
+                    <p class="instruction">Model will be saved automatically after training</p>
+                </div>
+
+                <div class="section">
+                    <h3>4. Generate Multiple Paths</h3>
+                    <div class="form-group">
+                        <label>Target Return:</label>
+                        <input type="number" id="targetReturn" value="-12" step="1">
+                        <small>Try: -8, -12, -18, -25 for different path behaviors</small>
+                    </div>
+                    <button id="generatePathBtn" class="btn btn-warning">Generate Path</button>
+                    <button id="showOptimalBtn" class="btn btn-info">Show Optimal Path</button>
+                    <div class="quick-targets">
+                        <p><strong>Quick Test Values:</strong></p>
+                        <button class="btn-small" onclick="setTargetReturn(-8)">-8</button>
+                        <button class="btn-small" onclick="setTargetReturn(-12)">-12</button>
+                        <button class="btn-small" onclick="setTargetReturn(-18)">-18</button>
+                        <button class="btn-small" onclick="setTargetReturn(-25)">-25</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Results</h3>
+                    <div id="results" class="results-panel">
+                        <p>Create an environment and train a model to see results</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-container">
+                <div id="gridCanvas" class="grid-canvas">
+                    <!-- Grid will be generated here -->
+                </div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color start"></div>
+                        <span>Start</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color goal"></div>
+                        <span>Goal</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color obstacle"></div>
+                        <span>Obstacle</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color path"></div>
+                        <span>Generated Path</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color optimal"></div>
+                        <span>Optimal Path</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info">
+            <h3>Train Once, Generate Many:</h3>
+            <ol>
+                <li><strong>One-Time Setup:</strong> Create environment → Generate data → Train model</li>
+                <li><strong>Multiple Experiments:</strong> Try different target returns to see various behaviors</li>
+                <li><strong>Persistent Model:</strong> Model is saved automatically and can be reloaded</li>
+                <li><strong>Compare Results:</strong> Test -8, -12, -18, -25 to see how conditioning affects paths</li>
+            </ol>
+            <p><strong>Key Insight:</strong> After training once, you can generate unlimited paths with different 
+               target returns, demonstrating how the same model produces different behaviors when conditioned 
+               on different desired outcomes.</p>
+        </div>
+    </div>
+
+    <div id="loading" class="loading hidden">
+        <div class="spinner"></div>
+        <p>Processing...</p>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
